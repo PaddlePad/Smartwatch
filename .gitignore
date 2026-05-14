@@ -1,0 +1,36 @@
+# OS/editor
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
+*.code-workspace
+
+# Arduino build artifacts
+*.bin
+*.elf
+*.hex
+*.map
+*.eep
+*.lst
+
+# Arduino/PlatformIO build output
+build/
+**/build/
+.pio/
+.pioenvs/
+.piolibdeps/
+.pio/build/
+
+# CMake build artifacts
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+cmake-build-*/
+
+# Logs/temp
+*.log
+*.tmp
