@@ -1,0 +1,65 @@
+Good direction. You already have most frontend pieces; the missing part is a clean ESP32 backend contract and module structure.
+
+What to change first (blocking issues)
+Fix compile/runtime issues in your current WiFi module:
+Wrong include: MyWifiModule.cpp:1 (<Wifi.h> should be <WiFi.h>).
+Constant name mismatch in setupNTP(): MyWifiModule.cpp:9-10, MyWifiModule.cpp:33-34 (NTP_Server vs NTP_SERVER, TIMEZONE vs TZ_INFO).
+Mixed serial ports: MyWifiModule.cpp:51-61 uses Serial while rest uses USBSerial.
+Signature cleanup: MyWifiModule.cpp:18 should accept const char*.
+Avoid forced reboot loop on connect fail: MyWifiModule.cpp:21-24.
+Align your frontend/backend API contract:
+Your JS expects these endpoints in scripts.js:6-13:
+GET /api/wifi/scan
+POST /api/wifi/connect
+GET /api/wifi/status
+optional auth endpoints
+Implement exactly these server routes on ESP32.
+Recommended backend plan (Arduino IDE friendly)
+Phase 1: Split into modules
+Add:
+
+MyWifiModule.h + MyWifiModule.cpp: WiFi connect/reconnect/scan/status.
+TimeService.h + TimeService.cpp: NTP sync, timezone, current local time.
+WebServerModule.h + WebServerModule.cpp: HTTP routes, JSON responses.
+StorageModule.h + StorageModule.cpp: save/load credentials (NVS/Preferences).
+Phase 2: Serve your web app from ESP32 filesystem
+Put frontend files into sketch data folder (copy current index.html, scripts.js, style.css).
+Use LittleFS/SPIFFS + upload tool in Arduino IDE.
+Route /, scripts.js, style.css from FS.
+Phase 3: Implement API routes used by JS
+GET /api/wifi/scan → { "networks":[{"ssid":"...","rssi":-55,"security":true}] }
+POST /api/wifi/connect body {ssid,password,remember} → connect + optional persist
+GET /api/wifi/status → {connected,ssid,ip,rssi,mode}
+Add GET /api/time → {epoch,iso,local,tz,synced} for watch display and debugging.
+Phase 4: Main sketch integration
+In HelloWorld.ino:
+
+Initialize modules in setup(): WiFi manager, time service, web server.
+Add a lightweight service() call in loop() (non-blocking).
+Keep UI/sensor loop responsive (no long while waits).
+Improvements I would add
+Connection state machine
+Use states (DISCONNECTED, CONNECTING, CONNECTED, TIME_SYNCED) instead of blocking loops.
+
+Auto-reconnect + event callbacks
+Use WiFi events (onEvent) to update status and trigger NTP resync.
+
+Credential safety
+Store credentials in Preferences; never print passwords to serial.
+
+AP fallback mode
+If STA fails for N tries, start AP mode for local setup page (phone can connect directly).
+
+Health endpoints
+
+/api/health
+/api/time
+/api/system (heap, uptime, firmware version)
+Frontend hardening
+Timeout/retry on scan/connect.
+Poll /api/wifi/status every few seconds.
+Show “time synced” and last sync age.
+Config cleanup
+One config header for SSID/pass defaults, timezone, NTP server.
+Reuse in all modules.
+If you want, next step I can generate a minimal working backend skeleton (headers + cpp + route handlers) matching your current JS exactly.

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32-S3 WiFi Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>ESP32-S3 WiFi Configuration</h1>
+            <p class="subtitle">Connect to a WiFi network</p>
+        </div>
+
+        <!-- Status Section -->
+        <div class="status-section" id="statusSection" style="display: none;">
+            <div class="status-card" id="statusCard">
+                <span class="status-icon" id="statusIcon">⏳</span>
+                <span class="status-text" id="statusText">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="mainContent" style="display: block;">
+            <!-- Current Connection Overview -->
+            <div class="overview-section" id="connectionOverview" style="display: none;">
+                <h2>Current Connection</h2>
+                <div class="overview-grid">
+                    <div class="overview-item">
+                        <span class="overview-label">SSID</span>
+                        <span class="overview-value" id="currentSsid">-</span>
+                    </div>
+                    <div class="overview-item">
+                        <span class="overview-label">IP Address</span>
+                        <span class="overview-value" id="currentIp">-</span>
+                    </div>
+                    <div class="overview-item">
+                        <span class="overview-label">Signal</span>
+                        <span class="overview-value" id="currentRssi">-</span>
+                    </div>
+                    <div class="overview-item">
+                        <span class="overview-label">Mode</span>
+                        <span class="overview-value" id="currentMode">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Network Scanning Section -->
+            <div class="scan-section">
+                <h2>Available Networks</h2>
+                <button id="scanBtn" class="btn btn-secondary">Scan Networks</button>
+                <p class="hint" id="scanHint">Click the button to scan for available WiFi networks</p>
+            </div>
+
+            <!-- Networks List -->
+            <div class="networks-section" id="networksSection" style="display: none;">
+                <div class="loading" id="scanLoading">
+                    <span class="spinner"></span>
+                    <p>Scanning for networks...</p>
+                </div>
+                <div class="networks-list" id="networksList"></div>
+                <button id="rescanBtn" class="btn btn-secondary" style="display: none;">Rescan</button>
+            </div>
+
+            <!-- Connection Form -->
+            <div class="connection-section" id="connectionSection" style="display: none;">
+                <h2>Connect to Network</h2>
+                <form id="connectForm" class="form-group">
+                    <div class="input-group">
+                        <label for="ssid">Network Name (SSID)</label>
+                        <input type="text" id="ssid" name="ssid" placeholder="Select or enter network name" required>
+                    </div>
+
+                    <div class="input-group" id="passwordGroup">
+                        <label for="password2">WiFi Password</label>
+                        <input type="password" id="password2" name="password2" placeholder="Enter WiFi password">
+                    </div>
+
+                    <label class="checkbox-row" for="rememberCredentials">
+                        <input type="checkbox" id="rememberCredentials" checked>
+                        <span>Remember credentials on device</span>
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Connect</button>
+                        <button type="button" id="cancelBtn" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Success Message -->
+            <div class="success-message" id="successMessage" style="display: none;">
+                <span class="success-icon">✓</span>
+                <p id="successText">Connected successfully!</p>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage" style="display: none;">
+                <span class="error-icon">✕</span>
+                <p id="errorText">An error occurred</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+</body>
+</html>
