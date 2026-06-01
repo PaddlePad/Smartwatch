@@ -24,7 +24,7 @@ struct ConnectionStatus {
 
 void begin();
 bool connect(const char* ssid, const char* password, uint32_t timeoutMs = 20000);
-void disconnect(bool eraseConfig = fal--se);
+void disconnect(bool eraseConfig = false);
 int scan(std::vector<ScanResult>& networks, bool includeHidden = false);
 bool isConnected();
 ConnectionStatus getStatus();
