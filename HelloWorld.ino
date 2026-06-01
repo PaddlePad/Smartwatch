@@ -17,8 +17,8 @@
 #include <SPI.h>
 #include <FS.h>
 #include <SD_MMC.h>
-#if __has_include(<LittleFS.h>)
-	#include <LittleFS.h>
+#if __has_include(<LITTLEFS.h>)
+	#include <LITTLEFS.h>
 	#define LITTLEFS_HEADER_FOUND 1
 #else
 	#define LITTLEFS_HEADER_FOUND 0
@@ -138,6 +138,18 @@ void wifiTimeCompileCheck() {
 	}
 }
 
+// Throws this error:
+// The output i get is this: [CHECK] LittleFS header not found in this build environment
+// [CHECK] Install/enable ESP32 LittleFS support, or use SPIFFS temporarily
+// [CHECK] SPIFFS header also not found
+// FT3168 initialization fail
+// FT3168 initialization successfully
+// E (2939) i2c.master: I2C transaction unexpected nack detected
+// E (2940) i2c.master: s_i2c_synchronous_transaction(924): I2C transaction failed
+// E (2941) i2c.master: i2c_master_multi_buffer_transmit(1186): I2C transaction failed
+// Setup done
+
+// Check the demo for help
 void littleFsCompileAndMountCheck() {
 	USBSerial.println("[CHECK] LittleFS smoke test");
 
@@ -597,13 +609,13 @@ void accelerometerLoop(){
 
 	if (qmi.getDataReady()) {
 		if (qmi.getAccelerometer(acc.x, acc.y, acc.z)) {
-			USBSerial.print("{ACCEL: ");
-			USBSerial.print(acc.x);
-			USBSerial.print(",");
-			USBSerial.print(acc.y);
-			USBSerial.print(",");
-			USBSerial.print(acc.z);
-			USBSerial.println("}");
+			// USBSerial.print("{ACCEL: ");
+			// USBSerial.print(acc.x);
+			// USBSerial.print(",");
+			// USBSerial.print(acc.y);
+			// USBSerial.print(",");
+			// USBSerial.print(acc.z);
+			// USBSerial.println("}");
 
 			// Update chart with new accelerometer data
 			lv_chart_set_next_value(chart, acc_series_x, acc.x);
