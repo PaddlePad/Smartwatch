@@ -174,6 +174,23 @@ void setup(void) {
 	// while(!USBSerial);
 	USBSerial.println("Arduino_GFX Demo Playground ");
 	littleFsCompileAndMountCheck();
+
+	// Register callback: when NTP syncs, write time to the PCF85063 RTC
+	WebServerModule::onTimeSynced([]() {
+		tm timeinfo;
+		if (TimeService::getLocalTime(timeinfo)) {
+			rtc.setDateTime(
+				timeinfo.tm_year + 1900,
+				timeinfo.tm_mon + 1,
+				timeinfo.tm_mday,
+				timeinfo.tm_hour,
+				timeinfo.tm_min,
+				timeinfo.tm_sec
+			);
+			USBSerial.println("[NTP] RTC updated from NTP");
+		}
+	});
+
 	WebServerModule::begin();
 	USBSerial.println("[WEB] AP started: Smartwatch-Setup");
 	USBSerial.print("[WEB] AP IP: ");

@@ -15,6 +15,9 @@ Preferences prefs;
 bool g_apRunning = false;
 bool g_staConnected = false;
 bool g_fsReady = false;
+unsigned long g_staConnectedMillis = 0;
+static constexpr unsigned long AP_SHUTDOWN_DELAY_MS = 60000; // 60s after STA connects
+WebServerModule::TimeSyncCallback g_timeSyncCb = nullptr;
 
 // ─── Credential Storage ────────────────────────────────────────────────────────
 
@@ -154,10 +157,13 @@ void handleWifiConnect() {
             saveCredentials(ssid.c_str(), password.c_str());
         }
         g_staConnected = true;
+        g_staConnectedMillis = millis();
 
         // Trigger NTP sync now that we have internet
         TimeService::begin();
-        TimeService::sync(5);
+        if (TimeService::sync(5) && g_timeSyncCb) {
+            g_timeSyncCb();
+        }
 
         String ip = WiFi.localIP().toString();
         server.send(200, "application/json",
@@ -216,7 +222,10 @@ void begin(const char* apSsid, const char* apPassword,
 
         if (g_staConnected) {
             TimeService::begin();
-            TimeService::sync(5);
+            if (TimeService::sync(5) && g_timeSyncCb) {
+                g_timeSyncCb();
+            }
+            g_staConnectedMillis = millis();
         }
     }
 
@@ -248,6 +257,13 @@ void begin(const char* apSsid, const char* apPassword,
 
 void handleClient() {
     server.handleClient();
+
+    // Auto-shutdown AP after delay once STA is connected (saves power)
+    if (g_apRunning && g_staConnected && g_staConnectedMillis > 0) {
+        if (millis() - g_staConnectedMillis > AP_SHUTDOWN_DELAY_MS) {
+            stopAP();
+        }
+    }
 }
 
 bool isStaConnected() {
@@ -263,6 +279,10 @@ void stopAP() {
         }
         g_apRunning = false;
     }
+}
+
+void onTimeSynced(TimeSyncCallback cb) {
+    g_timeSyncCb = cb;
 }
 
 } // namespace WebServerModule
