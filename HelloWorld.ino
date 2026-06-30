@@ -17,19 +17,8 @@
 #include <SPI.h>
 #include <FS.h>
 #include <SD_MMC.h>
-#if __has_include(<LITTLEFS.h>)
-	#include <LITTLEFS.h>
-	#define LITTLEFS_HEADER_FOUND 1
-#else
-	#define LITTLEFS_HEADER_FOUND 0
-#endif
+#include <LittleFS.h>
 
-#if __has_include(<SPIFFS.h>)
-	#include <SPIFFS.h>
-	#define SPIFFS_HEADER_FOUND 1
-#else
-	#define SPIFFS_HEADER_FOUND 0
-#endif
 // Audio Test
 #include "ESP_I2S.h"
 #include "esp_check.h"
@@ -37,9 +26,11 @@
 #include "canon.h"
 #include "TimeService.h"
 #include "WifiModule.h"
+#include "WebServerModule.h"
 
 #include "time.h"
 #include <WiFi.h>
+
 // Always use this BUS
 HWCDC USBSerial;
 
@@ -153,30 +144,15 @@ void wifiTimeCompileCheck() {
 void littleFsCompileAndMountCheck() {
 	USBSerial.println("[CHECK] LittleFS smoke test");
 
-#if LITTLEFS_HEADER_FOUND
-	USBSerial.println("[CHECK] LittleFS header found");
 	if (LittleFS.begin(false)) {
 		USBSerial.println("[CHECK] LittleFS mounted successfully");
 		LittleFS.end();
+	} else if (LittleFS.begin(true)) {
+		USBSerial.println("[CHECK] LittleFS formatted and mounted (first use)");
+		LittleFS.end();
 	} else {
-		USBSerial.println("[CHECK] LittleFS mount failed (partition may be missing/unformatted)");
+		USBSerial.println("[CHECK] LittleFS mount failed (partition may be missing)");
 	}
-#else
-	USBSerial.println("[CHECK] LittleFS header not found in this build environment");
-	USBSerial.println("[CHECK] Install/enable ESP32 LittleFS support, or use SPIFFS temporarily");
-
-	#if SPIFFS_HEADER_FOUND
-		USBSerial.println("[CHECK] SPIFFS header found, testing SPIFFS mount...");
-		if (SPIFFS.begin(false)) {
-			USBSerial.println("[CHECK] SPIFFS mounted successfully (fallback available)");
-			SPIFFS.end();
-		} else {
-			USBSerial.println("[CHECK] SPIFFS mount failed too");
-		}
-	#else
-		USBSerial.println("[CHECK] SPIFFS header also not found");
-	#endif
-#endif
 }
 
 #if LV_USE_LOG != 0
@@ -198,7 +174,10 @@ void setup(void) {
 	// while(!USBSerial);
 	USBSerial.println("Arduino_GFX Demo Playground ");
 	littleFsCompileAndMountCheck();
-	// wifiTimeCompileCheck();
+	WebServerModule::begin();
+	USBSerial.println("[WEB] AP started: Smartwatch-Setup");
+	USBSerial.print("[WEB] AP IP: ");
+	USBSerial.println(WiFi.softAPIP());
 
 	#ifdef GFX_EXTRA_PRE_INIT
 		GFX_EXTRA_PRE_INIT();
@@ -223,6 +202,7 @@ void setup(void) {
 }
 
 void loop() {
+	WebServerModule::handleClient();
 	loopSetup(); //wait for gui to update?
 
 	// Only one loop can run at a time, they interfer with eachother

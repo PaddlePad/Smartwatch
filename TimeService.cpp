@@ -1,7 +1,8 @@
 #include "TimeService.h"
+#include <Arduino.h>
 #include <string>
 #include "time.h"
-#include <unistd.h>
+#include "esp_sntp.h"
 
 namespace {
 const char* g_ntpServer = "pool.ntp.org";
@@ -33,6 +34,7 @@ void begin(const char* ntpServer, const char* timezone) {
         g_timezone = timezone;
     }
 
+    configTzTime(g_timezone, g_ntpServer);
 }
 
 bool sync(uint32_t timeoutSec) {
@@ -51,7 +53,7 @@ bool sync(uint32_t timeoutSec) {
             break;
         }
 
-        sleep(1);
+        delay(1000);
     } while (static_cast<uint32_t>(time(nullptr) - start) <= timeoutSec);
 
     g_synced = (localTime.tm_year + 1900) >= kMinValidYear;

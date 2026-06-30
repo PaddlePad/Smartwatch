@@ -14,7 +14,7 @@ bool connect(const char* ssid, const char* password, uint32_t timeoutMs) {
         return false;
     }
 
-    WiFi.mode(WIFI_STA);
+    WiFi.setAutoReconnect(true);
     WiFi.begin(ssid, password ? password : "");
 
     const uint8_t result = WiFi.waitForConnectResult(timeoutMs);
