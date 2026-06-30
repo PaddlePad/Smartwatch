@@ -5,6 +5,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
+#include <ESPmDNS.h>
 #include <LittleFS.h>
 #include <Preferences.h>
 
@@ -15,6 +16,8 @@ Preferences prefs;
 bool g_apRunning = false;
 bool g_staConnected = false;
 bool g_fsReady = false;
+bool g_mdnsRunning = false;
+String g_hostname = "smartwatch";
 unsigned long g_staConnectedMillis = 0;
 static constexpr unsigned long AP_SHUTDOWN_DELAY_MS = 60000; // 60s after STA connects
 WebServerModule::TimeSyncCallback g_timeSyncCb = nullptr;
@@ -36,7 +39,24 @@ bool loadCredentials(String& ssid, String& password) {
     return ssid.length() > 0;
 }
 
-// ─── JSON Helpers (no external library needed) ─────────────────────────────────
+// ─── mDNS ──────────────────────────────────────────────────────────────────────
+
+// Start (or restart) the mDNS responder so the device is reachable at
+// "<hostname>.local". Idempotent: ends any existing responder first.
+void startMdns() {
+    if (g_mdnsRunning) {
+        MDNS.end();
+        g_mdnsRunning = false;
+    }
+
+    if (MDNS.begin(g_hostname.c_str())) {
+        MDNS.addService("http", "tcp", 80);
+        g_mdnsRunning = true;
+    }
+}
+
+
+// ─── JSON Helpers (no external library needed) ──────────────────────────────────
 
 String escapeJson(const String& input) {
     String out;
@@ -158,6 +178,7 @@ void handleWifiConnect() {
         }
         g_staConnected = true;
         g_staConnectedMillis = millis();
+        startMdns();
 
         // Trigger NTP sync now that we have internet
         TimeService::begin();
@@ -199,7 +220,12 @@ void handleNotFound() {
 namespace WebServerModule {
 
 void begin(const char* apSsid, const char* apPassword,
-           const char* savedSsid, const char* savedPassword) {
+           const char* savedSsid, const char* savedPassword,
+           const char* hostname) {
+
+    if (hostname && hostname[0] != '\0') {
+        g_hostname = hostname;
+    }
 
     // Mount filesystem for serving web files
     g_fsReady = LittleFS.begin(false);
@@ -221,6 +247,7 @@ void begin(const char* apSsid, const char* apPassword,
         g_staConnected = WifiModule::connect(savedSsid, savedPassword, 10000);
 
         if (g_staConnected) {
+            startMdns();
             TimeService::begin();
             if (TimeService::sync(5) && g_timeSyncCb) {
                 g_timeSyncCb();
@@ -276,6 +303,7 @@ void stopAP() {
         WiFi.softAPdisconnect(true);
         if (g_staConnected) {
             WiFi.mode(WIFI_STA);
+            startMdns(); // re-bind to the STA-only interface
         }
         g_apRunning = false;
     }

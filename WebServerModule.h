@@ -11,10 +11,12 @@ void onTimeSynced(TimeSyncCallback cb);
 
 // Start the web server in AP mode for WiFi configuration.
 // If savedSsid/savedPassword are provided, attempts STA connection first.
+// hostname sets the mDNS name, reachable as "<hostname>.local".
 void begin(const char* apSsid = "Smartwatch-Setup",
            const char* apPassword = nullptr,
            const char* savedSsid = nullptr,
-           const char* savedPassword = nullptr);
+           const char* savedPassword = nullptr,
+           const char* hostname = "smartwatch");
 
 // Call in loop() — handles incoming HTTP clients (non-blocking).
 // Also auto-shuts down AP after apTimeoutMs once STA is connected.

@@ -195,6 +195,7 @@ void setup(void) {
 	USBSerial.println("[WEB] AP started: Smartwatch-Setup");
 	USBSerial.print("[WEB] AP IP: ");
 	USBSerial.println(WiFi.softAPIP());
+	USBSerial.println("[WEB] Once connected: http://smartwatch.local");
 
 	#ifdef GFX_EXTRA_PRE_INIT
 		GFX_EXTRA_PRE_INIT();
